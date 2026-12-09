@@ -9,6 +9,18 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, afterEach, vi } from 'vitest';
 
+// Node 25+ ships its own Web Storage that shadows jsdom's with `undefined` unless --localstorage-file is set.
+if (typeof globalThis.localStorage === 'undefined') {
+  const jsdomWindow = (globalThis as { jsdom?: { window: Window } }).jsdom?.window;
+  if (jsdomWindow) {
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: jsdomWindow.localStorage,
+      configurable: true,
+      writable: true,
+    });
+  }
+}
+
 // ── chrome.storage.local mock ──────────────────────────────────────────────
 // A stateful in-memory store so get/set/remove/clear behave like the real API.
 
