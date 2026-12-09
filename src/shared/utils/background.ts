@@ -40,10 +40,23 @@ export const BACKGROUND_PRESETS: BackgroundPreset[] = [
   },
 ];
 
+const DEFAULT_SOLID_COLOR = '#1a1a2e';
+const HEX_COLOR = /^#[0-9a-f]{3,8}$/i;
+
 export function getBackgroundStyle(id: BackgroundId, solidColor: string): string {
-  if (id === 'solid') return solidColor;
+  if (id === 'solid') return HEX_COLOR.test(solidColor) ? solidColor : DEFAULT_SOLID_COLOR;
   const preset = BACKGROUND_PRESETS.find((p) => p.id === id);
   return preset?.gradient ?? BACKGROUND_PRESETS[0]!.gradient;
+}
+
+const PAGE_OVERLAY = 'linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0.32) 100%)';
+
+// What actually paints the page: the dimming overlay plus the chosen background, both fixed so they
+// are viewport-sized. Shared by the React shell and the early-paint mirror so both render identical
+// pixels. `fixed` lives in the shorthand itself: a separate background-attachment property would be
+// reset by React re-applying the shorthand.
+export function getPageBackground(id: BackgroundId, solidColor: string): string {
+  return `${PAGE_OVERLAY} fixed, ${getBackgroundStyle(id, solidColor)} fixed`;
 }
 
 export const BACKGROUND_MIRROR_KEY = 'new-day:bg';
@@ -51,7 +64,7 @@ export const BACKGROUND_MIRROR_KEY = 'new-day:bg';
 // Sync copy of the resolved background so public/early-background.js can paint it before React mounts.
 export function mirrorBackground(id: BackgroundId, solidColor: string): void {
   try {
-    localStorage.setItem(BACKGROUND_MIRROR_KEY, getBackgroundStyle(id, solidColor));
+    localStorage.setItem(BACKGROUND_MIRROR_KEY, getPageBackground(id, solidColor));
   } catch {
     // storage unavailable: first paint falls back to the dark base color
   }

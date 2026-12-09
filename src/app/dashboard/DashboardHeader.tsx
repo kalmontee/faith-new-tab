@@ -5,6 +5,7 @@ import { Sprout, Bookmark, Sun, Moon, Settings } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { Toggles } from '@/shared/enums/toggles';
 import { featureToggle } from '@/shared/feature-flags/flags';
+import { headerTransition, useEntranceAnimation } from './entrance';
 
 interface DashboardHeaderProps {
   onSettingsClick: () => void;
@@ -40,12 +41,13 @@ function HeaderIconButton({
 export function DashboardHeader({ onSettingsClick }: DashboardHeaderProps) {
   // Stub — wired up to the theme store once bullet 3 (theme system) is implemented
   const [isDark, setIsDark] = useState(true);
+  const shouldAnimate = useEntranceAnimation();
 
   return (
     <m.header
-      initial={{ opacity: 0 }}
+      initial={shouldAnimate ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
+      transition={headerTransition}
       className="mx-auto flex w-full max-w-[1200px] shrink-0 items-center justify-between px-8 pt-6 pb-2"
     >
       {/* App identity */}

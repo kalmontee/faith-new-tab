@@ -22,6 +22,18 @@ interface SettingsState {
   setManualLocation: (location: ManualLocation | null) => void;
 }
 
+let hydrationFailed = false;
+const hydrationFailureListeners = new Set<() => void>();
+
+export const hasSettingsHydrationFailed = () => hydrationFailed;
+
+export const onSettingsHydrationFailed = (listener: () => void) => {
+  hydrationFailureListeners.add(listener);
+  return () => {
+    hydrationFailureListeners.delete(listener);
+  };
+};
+
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
@@ -45,6 +57,10 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: 'new-day:settings',
       storage: createJSONStorage(() => zustandChromeStorage),
+      onRehydrateStorage: () => (_state, error) => {
+        hydrationFailed = Boolean(error);
+        if (error) hydrationFailureListeners.forEach((listener) => listener());
+      },
     }
   )
 );

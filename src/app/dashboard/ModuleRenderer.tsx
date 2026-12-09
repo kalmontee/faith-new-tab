@@ -3,36 +3,27 @@ import { m } from 'framer-motion';
 
 import { resolveModules } from '@/shared/lib/module-registry';
 import { useSettingsStore } from '@/shared/store/settings-store';
-
-function ModuleSkeleton() {
-  return <div className="h-full w-full rounded-2xl bg-white/5 animate-pulse" />;
-}
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.45,
-      ease: [0.25, 0.1, 0.25, 1] as [number, number, number, number],
-    },
-  }),
-};
+import { cardVariants, useEntranceAnimation } from './entrance';
 
 export function ModuleRenderer() {
   const moduleStates = useSettingsStore((s) => s.moduleStates);
+  const shouldAnimate = useEntranceAnimation();
   const modules = resolveModules(moduleStates).filter((mod) => mod.enabled);
 
   return (
     <Fragment>
       {modules.map((mod, index) => (
-        <m.div key={mod.id} style={{ gridArea: mod.gridArea }} custom={index} initial="hidden" animate="visible" variants={cardVariants}>
-          <Suspense fallback={<ModuleSkeleton />}>
+        <Suspense key={mod.id} fallback={null}>
+          <m.div
+            style={{ gridArea: mod.gridArea }}
+            custom={index}
+            initial={shouldAnimate ? 'hidden' : false}
+            animate="visible"
+            variants={cardVariants}
+          >
             <mod.component />
-          </Suspense>
-        </m.div>
+          </m.div>
+        </Suspense>
       ))}
     </Fragment>
   );
