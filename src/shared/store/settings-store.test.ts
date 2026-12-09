@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { zustandChromeStorage } from '@/shared/storage';
 import { useSettingsStore } from './settings-store';
-import { getBackgroundStyle } from '@/shared/utils/background';
+import { getPageBackground } from '@/shared/utils/background';
 import type { ManualLocation } from '@/shared/types/location';
 
 const LAGOS: ManualLocation = { name: 'Lagos', label: 'Lagos, Lagos, Nigeria', lat: 6.45, lng: 3.4 };
@@ -14,7 +14,7 @@ describe('settings store background mirror', () => {
   it('should mirror the selected background to localStorage', () => {
     useSettingsStore.getState().setBackgroundId('ocean');
 
-    expect(localStorage.getItem('new-day:bg')).toBe(getBackgroundStyle('ocean', ''));
+    expect(localStorage.getItem('new-day:bg')).toBe(getPageBackground('ocean', ''));
   });
 
   it('should mirror the persisted background after hydration even when it equals the default', async () => {
@@ -27,14 +27,14 @@ describe('settings store background mirror', () => {
 
     await useSettingsStore.persist.rehydrate();
 
-    expect(localStorage.getItem('new-day:bg')).toBe(getBackgroundStyle('sunrise', ''));
+    expect(localStorage.getItem('new-day:bg')).toBe(getPageBackground('sunrise', ''));
   });
 
   it('should mirror the solid color when the solid background is selected', () => {
     useSettingsStore.getState().setBackgroundSolidColor('#223344');
     useSettingsStore.getState().setBackgroundId('solid');
 
-    expect(localStorage.getItem('new-day:bg')).toBe('#223344');
+    expect(localStorage.getItem('new-day:bg')).toBe(getPageBackground('solid', '#223344'));
   });
 });
 

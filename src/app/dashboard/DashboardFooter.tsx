@@ -5,6 +5,7 @@ import { pickDaily } from '@/shared/lib/daily-rotation';
 import { Toggles } from '@/shared/enums/toggles';
 import { featureToggle } from '@/shared/feature-flags/flags';
 import { FOOTER_VERSES } from './footer-verses';
+import { footerTransition, useEntranceAnimation } from './entrance';
 
 function FooterIconButton({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -21,12 +22,13 @@ function FooterIconButton({ label, children }: { label: string; children: React.
 
 export function DashboardFooter() {
   const verse = pickDaily(FOOTER_VERSES);
+  const shouldAnimate = useEntranceAnimation();
 
   return (
     <m.footer
-      initial={{ opacity: 0 }}
+      initial={shouldAnimate ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      transition={{ delay: 0.9, duration: 0.4 }}
+      transition={footerTransition}
       style={{ gridArea: 'footer' }}
       className="flex items-center justify-between gap-4 border-t border-white/15 px-1 pt-4 pb-2"
     >
