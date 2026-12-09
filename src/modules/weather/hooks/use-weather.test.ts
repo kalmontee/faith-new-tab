@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useWeather } from './use-weather';
 import { createQueryWrapper } from '@/test/test-utils';
 import { useSettingsStore } from '@/shared/store/settings-store';
@@ -113,6 +113,23 @@ describe('useWeather', () => {
     await waitFor(() => expect(result.current.data).toEqual(weather));
     expect(getWeatherData).toHaveBeenCalledWith(LAGOS.lat, LAGOS.lng, 'fahrenheit', LAGOS.name);
     persist.hasHydrated = originalHasHydrated;
+  });
+
+  it('should request geolocation once hydration finishes without any other state change', async () => {
+    grantGeolocation();
+    const hasHydrated = vi.spyOn(useSettingsStore.persist, 'hasHydrated').mockReturnValue(false);
+
+    const { result } = renderHook(() => useWeather(), { wrapper: createQueryWrapper() });
+    expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+
+    hasHydrated.mockReturnValue(true);
+    await act(async () => {
+      await useSettingsStore.persist.rehydrate();
+    });
+
+    await waitFor(() => expect(result.current.data).toEqual(weather));
+    expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalled();
+    hasHydrated.mockRestore();
   });
 
   it('should not report a geo error in manual mode even when geolocation is unsupported', async () => {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
+import { useSettingsHydrated } from '@/shared/hooks/use-settings-hydrated';
 import { useSettingsStore } from '@/shared/store/settings-store';
 import { getWeatherData } from '../services/weather-service';
 import type { WeatherData } from '../types';
@@ -57,7 +58,7 @@ function useGeolocation(enabled: boolean): GeoState {
 export function useWeather(): UseWeatherResult {
   const manualLocation = useSettingsStore((s) => s.manualLocation);
   const temperatureUnit = useSettingsStore((s) => s.temperatureUnit);
-  const isHydrated = useSettingsStore.persist.hasHydrated ? useSettingsStore.persist.hasHydrated() : true;
+  const isHydrated = useSettingsHydrated();
   const geo = useGeolocation(!manualLocation && isHydrated);
   const coords = manualLocation ?? geo.coords;
 

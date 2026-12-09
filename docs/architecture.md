@@ -382,6 +382,9 @@ Each module is wrapped in its own error boundary. If the weather API is down, th
 | Static import registry            | Simple, type-safe, tree-shakeable       | A registry edit per module (no runtime plugins)                                 |
 | Lazy modules + prefetch Settings  | Tiny critical bundle, fast first paint  | Prefetch / Suspense orchestration complexity                                    |
 | Feature flags from bundled YAML   | Simple, no flag service                 | Flags fixed at build time — no runtime rollout                                  |
+| Sync `domAnimation` in `App.tsx`  | No opacity-0 flash before motion loads  | Eager newtab JS grows ~37 kB (see note below)                                   |
+
+**Sync framer-motion features.** `App.tsx` imports `domAnimation` synchronously because an async features chunk left `m.*` elements at opacity 0 until it loaded, flashing the dashboard. Measured with `pnpm build`, summing the JS that `newtab.html` loads eagerly: 306,690 B before, 344,741 B after (+38,051 B, about +12%). The total build is unchanged (~667 kB) since the chunk moved from async to eager. Revisit if the eager budget tightens.
 
 ---
 

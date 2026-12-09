@@ -49,6 +49,6 @@ describe('DashboardHeader entrance', () => {
   it('should render fully visible when remounted after the intro played', () => {
     render(<DashboardHeader onSettingsClick={() => {}} />).unmount();
     const { container } = render(<DashboardHeader onSettingsClick={() => {}} />);
-    expect(container.querySelector('header')?.style.opacity).not.toBe('0');
+    expect(container.querySelector('header')?.style.opacity).toBe('1');
   });
 });

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
-const EASE = [0.25, 0.1, 0.25, 1] as [number, number, number, number];
+const EASE = [0.25, 0.1, 0.25, 1] as const;
 
-export const ENTRANCE = {
+const ENTRANCE = {
   stagger: 0.04,
   footerDelay: 0.3,
 };
